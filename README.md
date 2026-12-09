@@ -29,7 +29,7 @@ Não existe auto-registro nem conta padrão. Para criar uma conta (a senha apare
 docker compose run --rm tools create_account.py create minhaconta
 ```
 
-Nenhuma porta é aberta no host nesta etapa; o acesso pelo navegador entra com o proxy (tarefas 1.7 em diante). Detalhes em [docs/notes/servidor-local.md](docs/notes/servidor-local.md).
+Depois abra **http://127.0.0.1:8000** no navegador. Só as portas 8000 (página), 8080 (proxy) e 8765 (assets) são abertas, e apenas em `127.0.0.1`; Cosmic e MySQL ficam numa rede interna. O cliente precisa estar compilado (`vendor/maplestory-wasm/build/`, ver [docs/notes/build-cliente.md](docs/notes/build-cliente.md)) e, para passar da tela preta, dos arquivos NX em `data/client-nx/` (tarefa 1.8). Detalhes em [docs/notes/servidor-local.md](docs/notes/servidor-local.md) e [docs/notes/cliente-local.md](docs/notes/cliente-local.md).
 
 ## Componentes planejados
 

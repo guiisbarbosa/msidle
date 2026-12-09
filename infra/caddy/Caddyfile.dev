@@ -1,0 +1,29 @@
+# Caddy local (tarefa 1.7): serve só os 4 arquivos do cliente.
+# Publicado em 127.0.0.1:8000 pelo compose; sem TLS (só local).
+# Sem COOP/COEP: o build não usa pthreads (ver docs/00-fase0-relatorio.md).
+{
+	admin off
+	auto_https off
+}
+
+:8000 {
+	root * /srv
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cache-Control no-cache
+		-Server
+	}
+
+	redir / /web/index.html 302
+
+	@client path /web/index.html /web/config.json /build/JourneyClient.js /build/JourneyClient.wasm
+	handle @client {
+		file_server
+	}
+
+	handle {
+		respond 404
+	}
+}

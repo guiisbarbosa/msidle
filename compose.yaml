@@ -7,7 +7,10 @@
 # Subir:   docker compose up -d --build
 # Logs:    docker compose logs -f cosmic
 #
+# Abra http://127.0.0.1:8000 no navegador.
+#
 # Nenhuma porta do Cosmic ou do MySQL é publicada no host (ADR-005/008).
+# Só caddy (8000), ws-proxy (8080) e assets (8765), e apenas em 127.0.0.1.
 # A rede "backend" é interna: os containers nela não acessam a internet e
 # só são alcançáveis por outros containers da mesma rede.
 
@@ -56,6 +59,52 @@ services:
     networks:
       - backend
 
+  # Proxy WebSocket -> TCP do navegador para o Cosmic (tarefa 1.7, ADR-004).
+  # Ainda é o proxy do upstream sem patch: ele conecta onde o cliente pedir.
+  # Por isso só escuta em 127.0.0.1. O endurecimento é a tarefa 2.2.
+  ws-proxy:
+    build:
+      context: ./vendor/maplestory-wasm/web
+      dockerfile: ../../../infra/web/Dockerfile
+    image: msidle/web:local
+    restart: unless-stopped
+    command: ["ws_proxy.py", "--ws-port", "8080"]
+    environment:
+      IS_DOCKER: "true"
+      WS_PROXY_LOCALHOST_TARGET: cosmic
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${WS_PROXY_PORT:-8080}:8080"
+    networks:
+      - edge
+      - backend
+
+  # Entrega os arquivos NX ao cliente em pedaços, por WebSocket (LazyFS, ADR-006).
+  assets:
+    image: msidle/web:local
+    depends_on:
+      - ws-proxy
+    restart: unless-stopped
+    command: ["assets_server.py", "--port", "8765", "--directory", "/data/client-nx"]
+    volumes:
+      - ${DATA_DIR:-./data}/client-nx:/data/client-nx:ro
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${ASSETS_PORT:-8765}:8765"
+    networks:
+      - edge
+
+  # Página do cliente: index.html, config.json, JourneyClient.js e .wasm.
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    volumes:
+      - ./infra/caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./vendor/maplestory-wasm/web:/srv/web:ro
+      - ./vendor/maplestory-wasm/build:/srv/build:ro
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8000}:8000"
+    networks:
+      - edge
+
   # Ferramentas de administração (contas etc.). Não sobe com "up":
   #   docker compose run --rm tools create_account.py create <conta>
   tools:
@@ -74,6 +123,8 @@ services:
       - backend
 
 networks:
+  # Rede dos serviços que o navegador alcança (portas publicadas só em 127.0.0.1).
+  edge:
   backend:
     internal: true
 

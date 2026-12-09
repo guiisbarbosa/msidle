@@ -12,6 +12,6 @@ RUN pip install --no-cache-dir --disable-pip-version-check -r /tmp/requirements.
 
 USER tools
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+# -I isola o interpretador (ignora variáveis PYTHON*), -u desliga o buffer de saída para os logs aparecerem na hora.
 
-ENTRYPOINT ["python", "-I"]
+ENTRYPOINT ["python", "-I", "-u"]
