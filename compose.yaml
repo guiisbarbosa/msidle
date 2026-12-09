@@ -1,0 +1,71 @@
+# Orquestração local do msidle.
+#
+# Antes da primeira subida:
+#   python scripts/extract_server_wz.py   -> data/server-wz/
+#   python scripts/init_local_env.py      -> data/secrets/ e data/config/config.yaml
+#
+# Subir:   docker compose up -d --build
+# Logs:    docker compose logs -f cosmic
+#
+# Nenhuma porta do Cosmic ou do MySQL é publicada no host (ADR-005/008).
+# A rede "backend" é interna: os containers nela não acessam a internet e
+# só são alcançáveis por outros containers da mesma rede.
+
+name: ${COMPOSE_PROJECT_NAME:-msidle}
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cosmic
+      MYSQL_USER: cosmic
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+    secrets:
+      - mysql_root_password
+      - mysql_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      # Durante a inicialização o MySQL roda sem rede; o ping por TCP só
+      # responde quando o servidor definitivo já está aceitando conexões.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  cosmic:
+    build:
+      context: ./vendor/cosmic
+      dockerfile: ../../infra/cosmic/Dockerfile
+    image: msidle/cosmic:local
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      JDK_JAVA_OPTIONS: ${COSMIC_JAVA_OPTS:--Xmx1536m}
+    volumes:
+      - ${DATA_DIR:-./data}/server-wz:/opt/server/wz:ro
+      - ${DATA_DIR:-./data}/config/config.yaml:/opt/server/config.yaml:ro
+      - cosmic-logs:/opt/server/logs
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  mysql-data:
+  cosmic-logs:
+
+secrets:
+  mysql_root_password:
+    file: ${DATA_DIR:-./data}/secrets/mysql_root_password.txt
+  mysql_password:
+    file: ${DATA_DIR:-./data}/secrets/mysql_password.txt

@@ -8,12 +8,22 @@ Projeto pessoal de estudo: rodar um **cliente MapleStory v83 no navegador** (C++
 
 ## Pré-requisitos no host
 
-Somente **Git** e **Docker Desktop** (iniciado). Java, Maven, emsdk e MySQL rodam em containers.
+**Git**, **Docker Desktop** (iniciado) e **Python 3.12** (só para os scripts de preparação, sem bibliotecas extras). Java, Maven, emsdk e MySQL rodam em containers.
 
 ```powershell
 git clone --recurse-submodules https://github.com/guiisbarbosa/msidle.git
-Copy-Item .env.example .env   # e preencha as senhas
 ```
+
+## Subir o servidor local (Cosmic + MySQL)
+
+```powershell
+python scripts/extract_server_wz.py   # dados do servidor -> data/server-wz/
+python scripts/init_local_env.py      # senhas aleatórias + config.yaml -> data/
+docker compose up -d --build
+docker compose logs -f cosmic         # espere "Cosmic is now online"
+```
+
+Nenhuma porta é aberta no host nesta etapa; o acesso pelo navegador entra com o proxy (tarefas 1.7 em diante). Detalhes em [docs/notes/servidor-local.md](docs/notes/servidor-local.md).
 
 ## Componentes planejados
 
