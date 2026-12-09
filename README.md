@@ -33,3 +33,7 @@ Copy-Item .env.example .env   # e preencha as senhas
 - Projeto **sem nenhuma afiliação** com a NEXON. MapleStory é marca registrada da NEXON.
 - **Nenhum asset proprietário** (arquivos WZ, NX ou XML derivados) é ou será incluído neste repositório, nos forks mantidos pelo projeto ou em imagens Docker. Quem usar precisa obter os próprios arquivos de forma legal. Eles ficam no diretório `data/`, fora do controle de versão.
 - O código dos componentes de terceiros segue as respectivas licenças (AGPL-3.0). As versões modificadas são publicadas nos forks correspondentes.
+
+## Licença
+
+O código deste repositório (orquestração, scripts e infraestrutura) é distribuído sob a [GNU AGPL-3.0](LICENSE), a mesma licença dos forks em `vendor/`.
