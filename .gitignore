@@ -1,0 +1,34 @@
+# --- Conteúdo proprietário e dados locais (NUNCA versionar) ---
+# data/ guarda NX do cliente, XML do servidor (server-wz), WZ originais e configs geradas
+data/
+*.nx
+*.wz
+*.img
+
+# --- Segredos ---
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# --- Clones de leitura e cópias de trabalho temporárias ---
+refs/
+work/
+
+# --- Artefatos de build e runtime ---
+build/
+dist/
+logs/
+*.log
+__pycache__/
+*.pyc
+.venv/
+
+# --- Ferramentas locais ---
+.claude/settings.local.json
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,35 @@
+# msidle
+
+Projeto pessoal de estudo: rodar um **cliente MapleStory v83 no navegador** (C++ compilado para WebAssembly), primeiro sozinho em ambiente local e depois para um pequeno grupo de amigos online, sem que eles precisem instalar nada.
+
+## Estado
+
+**Fase 1 em andamento.** Andamento por tarefa em [docs/roadmap-status.md](docs/roadmap-status.md).
+
+## Pré-requisitos no host
+
+Somente **Git** e **Docker Desktop** (iniciado). Java, Maven, emsdk e MySQL rodam em containers.
+
+```powershell
+git clone --recurse-submodules <url-do-repo> msidle
+Copy-Item .env.example .env   # e preencha as senhas
+```
+
+## Componentes planejados
+
+- Cliente: fork de [maplestory-wasm](https://github.com/nmnsnv/maplestory-wasm) (C++17, Emscripten 4.0.21, WebGL2).
+- Servidor: fork de [Cosmic](https://github.com/P0nk/Cosmic) (**Java 21**) + MySQL 8.4.
+- Proxy WebSocket→TCP e serviço de assets em Python 3.12. Caddy na borda (HTTPS/WSS).
+- Tudo orquestrado por Docker Compose. Nada além de Docker e Git no host.
+
+## Documentação
+
+- [Relatório consolidado da Fase 0](docs/00-fase0-relatorio.md): estado real, arquitetura, riscos e roadmap.
+- [Decisões de arquitetura (ADRs)](docs/decisions/README.md)
+- [Auditorias detalhadas](docs/audit/)
+
+## Aviso legal
+
+- Projeto **sem nenhuma afiliação** com a NEXON. MapleStory é marca registrada da NEXON.
+- **Nenhum asset proprietário** (arquivos WZ, NX ou XML derivados) é ou será incluído neste repositório, nos forks mantidos pelo projeto ou em imagens Docker. Quem usar precisa obter os próprios arquivos de forma legal. Eles ficam no diretório `data/`, fora do controle de versão.
+- O código dos componentes de terceiros segue as respectivas licenças (AGPL-3.0). As versões modificadas são publicadas nos forks correspondentes.

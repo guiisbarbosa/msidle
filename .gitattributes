@@ -1,0 +1,17 @@
+# Tudo que é texto vai para o repositório com LF. Scripts shell e Dockerfiles
+# quebram dentro dos containers Linux se chegarem com CRLF.
+* text=auto eol=lf
+
+# Exceções que precisam de CRLF no Windows
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binários
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.wasm binary
+*.ttf  binary
+*.otf  binary
+*.zip  binary
