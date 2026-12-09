@@ -2,7 +2,23 @@
 
 Submodules git dos forks públicos, fixados em commit (tarefa 1.3, [ADR-003](../docs/decisions/ADR-003-repositorios-forks-submodules-agpl.md)):
 
-- `maplestory-wasm/`: fork de `nmnsnv/maplestory-wasm`, base `9eef4c7`, branch `msidle`
-- `cosmic/`: fork de `P0nk/Cosmic`, base `fec53bc77`, branch `msidle`, sem a pasta `wz/`
+| Pasta | Fork (`origin`) | Original (`upstream`) | Commit base |
+|---|---|---|---|
+| `maplestory-wasm/` | `guiisbarbosa/maplestory-wasm` | `nmnsnv/maplestory-wasm` | `9eef4c7` |
+| `cosmic/` | `guiisbarbosa/Cosmic` | `P0nk/Cosmic` | `fec53bc77` (v1.1.3) |
 
-Clonar com `git clone --recurse-submodules` ou rodar `git submodule update --init`.
+- As mudanças do msidle ficam na branch `msidle` de cada fork. Até haver uma mudança real, ela só existe localmente e aponta para o commit base.
+- O repositório msidle registra o **commit exato** de cada submodule. Se você alterar um fork, faça commit nele e depois `git add vendor/<nome>` aqui.
+- A pasta `wz/` do Cosmic sai da branch `msidle` na tarefa 1.4 e passa a ser extraída para `data/server-wz/`, fora do git.
+
+Para clonar:
+
+```powershell
+git clone --recurse-submodules <url-do-msidle>
+```
+
+Num clone já existente:
+
+```powershell
+git submodule update --init
+```

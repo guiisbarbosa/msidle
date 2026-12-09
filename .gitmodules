@@ -1,0 +1,6 @@
+[submodule "vendor/maplestory-wasm"]
+	path = vendor/maplestory-wasm
+	url = https://github.com/guiisbarbosa/maplestory-wasm.git
+[submodule "vendor/cosmic"]
+	path = vendor/cosmic
+	url = https://github.com/guiisbarbosa/Cosmic.git

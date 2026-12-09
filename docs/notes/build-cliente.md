@@ -7,11 +7,11 @@
 
 | Item | Valor |
 |---|---|
-| Repositório | `nmnsnv/maplestory-wasm` (clone local em `refs/`, cópia de trabalho em `work/maplestory-wasm`) |
+| Repositório | fork `guiisbarbosa/maplestory-wasm` (submodule `vendor/maplestory-wasm`, branch local `msidle`), upstream `nmnsnv/maplestory-wasm` |
 | Commit | `9eef4c730ff5639089eeccae51bf6266c878c30c` (2026-09-23) |
 | Finais de linha | LF (clone com `core.autocrlf=false`, `core.eol=lf`) |
 
-`work/` e `refs/` estão no `.gitignore`. Na tarefa 1.3 essa cópia é substituída pelo submodule do fork em `vendor/`.
+Builds 1 e 2 foram feitos numa cópia temporária em `work/`; o build 3 (tarefa 1.3, 168 s) a partir do submodule produziu os **mesmos sha256**.
 
 ## Ambiente
 
@@ -27,7 +27,7 @@ Não é preciso emsdk, CMake nem compilador no host.
 
 ## Comando
 
-Docker Desktop precisa estar rodando. No Git Bash, a partir de `work/maplestory-wasm`:
+Docker Desktop precisa estar rodando. No Git Bash, a partir de `vendor/maplestory-wasm`:
 
 ```bash
 ./scripts/docker_build_wasm.sh --jobs 3
