@@ -14,7 +14,7 @@ Submodules git dos forks públicos, fixados em commit (tarefa 1.3, [ADR-003](../
 Para clonar:
 
 ```powershell
-git clone --recurse-submodules <url-do-msidle>
+git clone --recurse-submodules https://github.com/guiisbarbosa/msidle.git
 ```
 
 Num clone já existente:

@@ -11,7 +11,7 @@ Projeto pessoal de estudo: rodar um **cliente MapleStory v83 no navegador** (C++
 Somente **Git** e **Docker Desktop** (iniciado). Java, Maven, emsdk e MySQL rodam em containers.
 
 ```powershell
-git clone --recurse-submodules <url-do-repo> msidle
+git clone --recurse-submodules https://github.com/guiisbarbosa/msidle.git
 Copy-Item .env.example .env   # e preencha as senhas
 ```
 
