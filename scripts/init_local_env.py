@@ -1,16 +1,18 @@
-"""Prepara o ambiente local do msidle (tarefa 1.5).
+"""Prepara o ambiente local do msidle (tarefas 1.5 e 1.6).
 
 Gera, dentro de data/ (fora do git):
   data/secrets/mysql_root_password.txt  senha do root do MySQL (só administração)
   data/secrets/mysql_password.txt       senha do usuário "cosmic" do MySQL
   data/config/config.yaml               config do Cosmic apontando para o MySQL do compose
 
-As senhas são aleatórias (módulo secrets do Python). O config.yaml parte do
-config.yaml do submodule vendor/cosmic, trocando só as linhas do banco.
+As senhas são aleatórias (módulo secrets do Python) e só são geradas se ainda
+não existirem; --force gera senhas novas. Atenção: trocar a senha depois que o
+volume do MySQL já foi criado quebra o login do Cosmic; nesse caso apague o
+volume (docker compose down -v).
 
-Arquivos que já existem não são sobrescritos, a menos que se use --force.
-Atenção: trocar a senha com --force depois que o volume do MySQL já foi criado
-quebra o login do Cosmic; nesse caso apague o volume (docker compose down -v).
+O config.yaml é sempre regerado a partir do config.yaml do submodule
+vendor/cosmic, trocando só as chaves de OVERRIDES. Não edite
+data/config/config.yaml à mão: mude OVERRIDES aqui e rode o script de novo.
 
 Uso (na raiz do repositório):
   python scripts/init_local_env.py
@@ -33,9 +35,13 @@ ROOT_PW_FILE = SECRETS / "mysql_root_password.txt"
 USER_PW_FILE = SECRETS / "mysql_password.txt"
 CONFIG_FILE = CONFIG_DIR / "config.yaml"
 
-# Nome do serviço MySQL no compose.yaml e usuário dedicado do Cosmic.
-DB_HOST = "mysql"
-DB_USER = "cosmic"
+# Chaves do bloco server: do config.yaml que o msidle muda em relação ao upstream.
+# O valor é escrito como está (strings já levam aspas).
+OVERRIDES = {
+    "DB_HOST": '"mysql"',             # nome do serviço MySQL no compose.yaml
+    "DB_USER": '"cosmic"',            # usuário dedicado, não o root
+    "AUTOMATIC_REGISTER": "false",    # contas só via scripts/create_account.py (ADR-007)
+}
 
 
 def write_secret(path: Path, force: bool) -> str:
@@ -49,9 +55,9 @@ def write_secret(path: Path, force: bool) -> str:
 
 
 def replace_key(text: str, key: str, value: str) -> str:
-    # Troca a linha "    KEY: ..." do bloco server:, preservando a indentação.
+    # Troca a linha "    KEY: ..." preservando a indentação; o comentário da linha some.
     pattern = re.compile(rf"^(\s*{key}:\s*).*$", re.MULTILINE)
-    new_text, count = pattern.subn(lambda m: f'{m.group(1)}"{value}"', text, count=1)
+    new_text, count = pattern.subn(lambda m: f"{m.group(1)}{value}", text, count=1)
     if count != 1:
         raise SystemExit(f"erro: chave {key} não encontrada em {COSMIC_CONFIG}")
     return new_text
@@ -62,7 +68,7 @@ def main() -> int:
         stream.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--force", action="store_true", help="regera senhas e config.yaml")
+    parser.add_argument("--force", action="store_true", help="gera senhas novas")
     args = parser.parse_args()
 
     if not COSMIC_CONFIG.is_file():
@@ -75,14 +81,10 @@ def main() -> int:
     write_secret(ROOT_PW_FILE, args.force)
     user_pw = write_secret(USER_PW_FILE, args.force)
 
-    if CONFIG_FILE.exists() and not args.force:
-        print(f"mantido: {CONFIG_FILE.relative_to(ROOT)}")
-        return 0
-
     text = COSMIC_CONFIG.read_text(encoding="utf-8")
-    text = replace_key(text, "DB_HOST", DB_HOST)
-    text = replace_key(text, "DB_USER", DB_USER)
-    text = replace_key(text, "DB_PASS", user_pw)
+    for key, value in OVERRIDES.items():
+        text = replace_key(text, key, value)
+    text = replace_key(text, "DB_PASS", f'"{user_pw}"')
     CONFIG_FILE.write_text(text, encoding="utf-8", newline="\n")
     print(f"gerado:  {CONFIG_FILE.relative_to(ROOT)}")
     return 0

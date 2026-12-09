@@ -11,6 +11,13 @@ Submodules git dos forks públicos, fixados em commit (tarefa 1.3, [ADR-003](../
 - O repositório msidle registra o **commit exato** de cada submodule. Se você alterar um fork, faça commit nele e depois `git add vendor/<nome>` aqui.
 - A pasta `wz/` do Cosmic sai da branch `msidle` na tarefa 1.4 e passa a ser extraída para `data/server-wz/`, fora do git.
 
+Mudanças na branch `msidle` do Cosmic, em relação ao commit base:
+
+| Commit | Mudança | Tarefa |
+|---|---|---|
+| `21fa5ecc1` | remove `wz/` | 1.4 |
+| `678fdb58d` | remove o changeset 161 do Liquibase (conta `admin/admin` com personagem GM 6) | 1.6 |
+
 Para clonar:
 
 ```powershell

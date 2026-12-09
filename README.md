@@ -23,6 +23,12 @@ docker compose up -d --build
 docker compose logs -f cosmic         # espere "Cosmic is now online"
 ```
 
+Não existe auto-registro nem conta padrão. Para criar uma conta (a senha aparece uma única vez):
+
+```powershell
+docker compose run --rm tools create_account.py create minhaconta
+```
+
 Nenhuma porta é aberta no host nesta etapa; o acesso pelo navegador entra com o proxy (tarefas 1.7 em diante). Detalhes em [docs/notes/servidor-local.md](docs/notes/servidor-local.md).
 
 ## Componentes planejados

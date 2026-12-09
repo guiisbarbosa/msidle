@@ -47,3 +47,13 @@ O Cosmic vem com `AUTOMATIC_REGISTER: true`: qualquer login com usuário inexist
 - O admin é o gargalo para criar contas e redefinir senhas. Aceitável para 5–10 pessoas.
 - Senha é a única credencial e trafega só dentro de WSS (TLS na borda).
 - O lockout por conta precisa funcionar (ADR-008, tarefa 2.5). O fallback "pass-the-hash" é removido.
+
+## Notas de implementação (tarefa 1.6, 2026-12-09)
+
+Detalhes descobertos ao implementar. A decisão não muda.
+
+- **Senha com 12 caracteres, não 32.** O cliente aceita no máximo 12 caracteres em conta e senha (`UILogin.cpp`, campos `account`/`password`). A senha usa um alfabeto de 57 símbolos sem caracteres parecidos, o que dá cerca de 70 bits de entropia.
+- **`set-gm` vale para personagem, não para conta.** No Cosmic o nível de GM fica em `characters.gm`; a tabela `accounts` não tem essa coluna.
+- **`lock` usa `accounts.banned = 1`.** O login devolve "banido" (`Client.java`, `return 3`).
+- **Container `tools`:** `python:3.12-slim` com duas dependências de versão fixa, `bcrypt` e `PyMySQL` (`infra/tools/requirements.txt`). O container fica na rede interna, só lê a senha do usuário `cosmic` e não sobe com `docker compose up` (profile `tools`).
+- **Remoção do `admin/admin`:** o changeset 161 saiu da branch `msidle` do fork. Bancos novos não recebem a conta. Um banco em que o changeset já rodou continua com ela e precisa ser recriado (ou ter a conta apagada).

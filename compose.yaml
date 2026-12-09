@@ -56,6 +56,23 @@ services:
     networks:
       - backend
 
+  # Ferramentas de administração (contas etc.). Não sobe com "up":
+  #   docker compose run --rm tools create_account.py create <conta>
+  tools:
+    build:
+      context: ./infra/tools
+    image: msidle/tools:local
+    profiles: ["tools"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    secrets:
+      - mysql_password
+    volumes:
+      - ./scripts:/app:ro
+    networks:
+      - backend
+
 networks:
   backend:
     internal: true

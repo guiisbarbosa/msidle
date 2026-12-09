@@ -1,0 +1,4 @@
+# Dependências do container "tools" (scripts de administração).
+# Versões fixas; atualizar de propósito, nunca com ">=".
+bcrypt==5.1.0      # hash de senha compatível com o BCrypt.java do Cosmic ($2b$)
+PyMySQL==1.2.4     # driver MySQL em Python puro
