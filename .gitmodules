@@ -4,3 +4,4 @@
 [submodule "vendor/cosmic"]
 	path = vendor/cosmic
 	url = https://github.com/guiisbarbosa/Cosmic.git
+	branch = msidle
